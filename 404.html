@@ -381,78 +381,9 @@
 
   <script>
     // =========================================================================
-    // НАСТРОЙКИ ССЫЛОК
+    // ЦЕЛЕВАЯ ССЫЛКА (всегда ведёт на этот канал независимо от пути в URL)
     // =========================================================================
-    const DEFAULT_TARGET_URL = "https://t.me/kora992";
-
-    // Карта коротких путей: site.vercel.app/<ключ> -> нужная ссылка
-    // Например: myprjct.vercel.app/tglink -> https://t.me/kora992
-    const ROUTES = {
-      "tglink": "https://t.me/kora992"
-    };
-
-    // Преобразуем ключ/путь/параметр в корректный URL
-    function resolveTarget(rawValue) {
-      if (!rawValue) return null;
-
-      let value = rawValue.trim();
-      try {
-        value = decodeURIComponent(value).trim();
-      } catch (_) {}
-
-      value = value.replace(/^\/+|\/+$/g, "");
-      if (!value || value.toLowerCase() === "index.html") {
-        return null;
-      }
-
-      // 1. Проверяем словарь коротких путей (ROUTES)
-      const lowerKey = value.toLowerCase();
-      if (Object.prototype.hasOwnProperty.call(ROUTES, lowerKey)) {
-        return ROUTES[lowerKey];
-      }
-
-      // 2. Полный URL со схемой
-      if (/^(https?:\/\/|tg:\/\/)/i.test(value)) {
-        return value;
-      }
-
-      // 3. Ссылка без схемы (t.me/..., telegram.me/...)
-      if (/^(t\.me|telegram\.me)\//i.test(value)) {
-        return "https://" + value;
-      }
-
-      // 4. Юзернейм с @ (например @kora992)
-      if (value.startsWith("@") && value.length > 1) {
-        return "https://t.me/" + value.slice(1);
-      }
-
-      // 5. Любой другой сегмент после / трактуем как Telegram-канал/инвайт
-      // (например myprjct.vercel.app/kora992 -> https://t.me/kora992)
-      if (/^[a-zA-Z0-9_+][a-zA-Z0-9_\/-]*$/.test(value)) {
-        return "https://t.me/" + value;
-      }
-
-      return null;
-    }
-
-    // Определяем целевой URL из query-параметров или пути URL (/tglink)
-    function getTargetUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const urlParam = params.get("to") || params.get("url") || params.get("tg") || params.get("link");
-      if (urlParam) {
-        const resolvedParam = resolveTarget(urlParam);
-        if (resolvedParam) return resolvedParam;
-      }
-
-      const resolvedPath = resolveTarget(window.location.pathname);
-      if (resolvedPath) {
-        return resolvedPath;
-      }
-
-      return DEFAULT_TARGET_URL;
-    }
-
-    const TARGET_URL = getTargetUrl();
+    const TARGET_URL = "https://t.me/kora992";
 
     // Формируем нативную deep-ссылку tg:// для открытия приложения Telegram
     function buildTelegramDeepLink(targetUrl) {
