@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Переход в Telegram...</title>
+
+  <style>
+    :root {
+      --bg-color: #0b0e14;
+      --card-bg: rgba(25, 30, 43, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-pink: #fe2c55;
+      --accent-cyan: #25f4ee;
+      --tg-blue: #229ed9;
+      --primary-gradient: linear-gradient(135deg, #e11d48, #fe2c55);
+      --btn-color: #ffffff;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+      padding: 20px 16px;
+    }
+
+    /* Фоновые градиентные свечения */
+    .glow-cyan {
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(37, 244, 238, 0.18) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(50px);
+    }
+
+    .glow-pink {
+      position: absolute;
+      bottom: -100px;
+      left: -100px;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(254, 44, 85, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(50px);
+    }
+
+    /* Стрелочка-указатель в верхний правый угол (для TikTok браузера) */
+    .pointer-top-right {
+      position: fixed;
+      top: 10px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      z-index: 1000;
+      pointer-events: none;
+      animation: float-pulse 1.8s ease-in-out infinite;
+    }
+
+    .pointer-icon {
+      width: 48px;
+      height: 48px;
+      fill: none;
+      stroke: var(--accent-pink);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 10px rgba(254, 44, 85, 0.8));
+      transform: rotate(45deg);
+    }
+
+    .pointer-badge {
+      background: linear-gradient(135deg, var(--accent-pink), #ff0055);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 20px;
+      margin-top: 4px;
+      box-shadow: 0 4px 15px rgba(254, 44, 85, 0.4);
+      white-space: nowrap;
+    }
+
+    @keyframes float-pulse {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      50% {
+        transform: translate(6px, -6px) scale(1.08);
+      }
+    }
+
+    /* Контейнер карточки */
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Иконки / Логотип */
+    .logo-container {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .logo-container svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.3;
+      letter-spacing: -0.3px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    /* Шаги инструкции */
+    .instruction-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+      gap: 14px;
+      transition: transform 0.2s;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .step-text {
+      font-size: 14px;
+      line-height: 1.4;
+      color: #e5e7eb;
+    }
+
+    .step-text b {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .step-dots-icon {
+      display: inline-block;
+      letter-spacing: 2px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    /* Кнопки */
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      margin-bottom: 10px;
+    }
+
+    .btn-tg, .btn-primary {
+      background: linear-gradient(135deg, #fe2c55, #e11d48);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(254, 44, 85, 0.35);
+    }
+
+    .btn-tg:hover, .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(254, 44, 85, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Тост уведомление */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #10b981;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 9999;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Состояние перенаправления (для обычных браузеров) */
+    .redirect-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+    }
+
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border: 3.5px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--tg-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glow-cyan"></div>
+  <div class="glow-pink"></div>
+
+  <!-- Указатель на 3 точки в правом верхнем углу (отображается только в TikTok) -->
+  <div id="pointerIndicator" class="pointer-top-right hidden">
+    <svg class="pointer-icon" viewBox="0 0 24 24">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+    <div class="pointer-badge">Нажмите здесь •••</div>
+  </div>
+
+  <div class="container">
+
+    <!-- 1. Экран для пользователей внутри TikTok Браузера -->
+    <div id="tiktokInstructionView" class="hidden">
+      <div class="logo-container">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#25F4EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 12l2 2 4-4" stroke="#FE2C55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h1>Откройте в браузере</h1>
+      <p class="subtitle">TikTok блокирует прямые переходы в Telegram. Чтобы открыть канал, выполните 2 шага:</p>
+
+      <div class="instruction-steps">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text">
+            Нажмите на <span class="step-dots-icon">•••</span> в <b>правом верхнем углу</b> экрана
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text" id="stepBrowserText">
+            В появившемся меню нажмите <br><b>«Открыть в браузере»</b> (Safari / Chrome)
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-secondary" id="copyLinkBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        Скопировать прямую ссылку
+      </button>
+
+      <a id="directTryLink" class="btn btn-primary" href="https://t.me/kora992" style="margin-top: 6px;">
+        Попробовать перейти сразу
+      </a>
+    </div>
+
+    <!-- 2. Экран автоматического редиректа (для обычного Safari, Chrome и др.) -->
+    <div id="redirectView" class="hidden">
+      <div class="redirect-state">
+        <div class="spinner"></div>
+        <h1>Перенаправление...</h1>
+        <p class="subtitle">Открываем Telegram-канал...</p>
+        <a id="manualRedirectBtn" href="https://t.me/kora992" class="btn btn-primary" style="margin-top: 10px;">
+          Нажмите сюда, если переход не произошел
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast" class="toast">Ссылка скопирована!</div>
+
+  <script>
+    // =========================================================================
+    // НАСТРОЙКИ ССЫЛОК
+    // =========================================================================
+    const DEFAULT_TARGET_URL = "https://t.me/kora992";
+
+    // Карта коротких путей: site.vercel.app/<ключ> -> нужная ссылка
+    // Например: myprjct.vercel.app/tglink -> https://t.me/kora992
+    const ROUTES = {
+      "tglink": "https://t.me/kora992"
+    };
+
+    // Преобразуем ключ/путь/параметр в корректный URL
+    function resolveTarget(rawValue) {
+      if (!rawValue) return null;
+
+      let value = rawValue.trim();
+      try {
+        value = decodeURIComponent(value).trim();
+      } catch (_) {}
+
+      value = value.replace(/^\/+|\/+$/g, "");
+      if (!value || value.toLowerCase() === "index.html") {
+        return null;
+      }
+
+      // 1. Проверяем словарь коротких путей (ROUTES)
+      const lowerKey = value.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(ROUTES, lowerKey)) {
+        return ROUTES[lowerKey];
+      }
+
+      // 2. Полный URL со схемой
+      if (/^(https?:\/\/|tg:\/\/)/i.test(value)) {
+        return value;
+      }
+
+      // 3. Ссылка без схемы (t.me/..., telegram.me/...)
+      if (/^(t\.me|telegram\.me)\//i.test(value)) {
+        return "https://" + value;
+      }
+
+      // 4. Юзернейм с @ (например @kora992)
+      if (value.startsWith("@") && value.length > 1) {
+        return "https://t.me/" + value.slice(1);
+      }
+
+      // 5. Любой другой сегмент после / трактуем как Telegram-канал/инвайт
+      // (например myprjct.vercel.app/kora992 -> https://t.me/kora992)
+      if (/^[a-zA-Z0-9_+][a-zA-Z0-9_\/-]*$/.test(value)) {
+        return "https://t.me/" + value;
+      }
+
+      return null;
+    }
+
+    // Определяем целевой URL из query-параметров или пути URL (/tglink)
+    function getTargetUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const urlParam = params.get("to") || params.get("url") || params.get("tg") || params.get("link");
+      if (urlParam) {
+        const resolvedParam = resolveTarget(urlParam);
+        if (resolvedParam) return resolvedParam;
+      }
+
+      const resolvedPath = resolveTarget(window.location.pathname);
+      if (resolvedPath) {
+        return resolvedPath;
+      }
+
+      return DEFAULT_TARGET_URL;
+    }
+
+    const TARGET_URL = getTargetUrl();
+
+    // Формируем нативную deep-ссылку tg:// для открытия приложения Telegram
+    function buildTelegramDeepLink(targetUrl) {
+      try {
+        const parsed = new URL(targetUrl);
+        const host = parsed.hostname.toLowerCase();
+        if (host === "t.me" || host === "telegram.me" || host === "www.t.me") {
+          const segments = parsed.pathname.split("/").filter(Boolean);
+          if (segments.length === 0) return null;
+
+          if (segments[0].startsWith("+")) {
+            return "tg://join?invite=" + encodeURIComponent(segments[0].slice(1));
+          }
+          if (segments[0] === "joinchat" && segments[1]) {
+            return "tg://join?invite=" + encodeURIComponent(segments[1]);
+          }
+
+          let link = "tg://resolve?domain=" + encodeURIComponent(segments[0]);
+          if (segments[1] && /^\d+$/.test(segments[1])) {
+            link += "&post=" + encodeURIComponent(segments[1]);
+          }
+          return link;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    // =========================================================================
+    // ОПРЕДЕЛЕНИЕ TIKTOK БРАУЗЕРА (WEBVIEW)
+    // =========================================================================
+    function isTikTokBrowser() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("preview") === "tiktok") return true;
+
+      const ua = navigator.userAgent || navigator.vendor || window.opera || "";
+      const tikTokRegex = /musical_ly|ByteDance|TikTok|trill|aweme|ByteLocale/i;
+      return tikTokRegex.test(ua);
+    }
+
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isAndroid = /Android/i.test(navigator.userAgent);
+
+    // =========================================================================
+    // ОСНОВНАЯ ЛОГИКА
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", function () {
+      const pointerIndicator = document.getElementById("pointerIndicator");
+      const tiktokInstructionView = document.getElementById("tiktokInstructionView");
+      const redirectView = document.getElementById("redirectView");
+      const manualRedirectBtn = document.getElementById("manualRedirectBtn");
+      const directTryLink = document.getElementById("directTryLink");
+      const copyLinkBtn = document.getElementById("copyLinkBtn");
+      const stepBrowserText = document.getElementById("stepBrowserText");
+      const toast = document.getElementById("toast");
+
+      manualRedirectBtn.href = TARGET_URL;
+      directTryLink.href = TARGET_URL;
+
+      if (isIOS) {
+        stepBrowserText.innerHTML = "В появившемся меню нажмите <br><b>«Открыть в Safari»</b> или <b>«В браузере»</b>";
+      } else if (isAndroid) {
+        stepBrowserText.innerHTML = "В появившемся меню нажмите <br><b>«Открыть в браузере»</b> (Chrome)";
+      }
+
+      const tgDeepLink = buildTelegramDeepLink(TARGET_URL);
+      const insideTikTok = isTikTokBrowser();
+
+      if (insideTikTok) {
+        // --- СЛУЧАЙ 1: Пользователь внутри TikTok WebView ---
+        tiktokInstructionView.classList.remove("hidden");
+        pointerIndicator.classList.remove("hidden");
+
+        directTryLink.addEventListener("click", function () {
+          if (tgDeepLink) {
+            window.location.href = tgDeepLink;
+          }
+        });
+      } else {
+        // --- СЛУЧАЙ 2: Пользователь открыл ссылку во внешнем браузере ---
+        redirectView.classList.remove("hidden");
+
+        if (tgDeepLink) {
+          window.location.href = tgDeepLink;
+        }
+
+        setTimeout(function () {
+          window.location.replace(TARGET_URL);
+        }, 300);
+      }
+
+      copyLinkBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(TARGET_URL).then(function () {
+            showToast("Ссылка скопирована!");
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      function fallbackCopy() {
+        const tempInput = document.createElement("input");
+        tempInput.value = TARGET_URL;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showToast("Ссылка скопирована!");
+      }
+
+      function showToast(text) {
+        toast.textContent = text;
+        toast.classList.add("show");
+        setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+    });
+  </script>
+</body>
+</html>
